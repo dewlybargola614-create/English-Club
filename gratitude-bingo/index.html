@@ -125,19 +125,16 @@ input[type=text]{width:100%;font:inherit;padding:6px;border-radius:8px;border:1p
 <script>
 /* number, category, question (with {x|highlight}), 問題, answer, pinyin */
 const D=[
-[1,"food","A sweet drink with black {c|pearls}.","有黑色珍珠的甜飲料。","bubble tea","珍珠奶茶"],
-[2,"culture","You listen to it with {c|headphones}.","你用耳機聽它。","music","音樂"],
-[3,"culture","You use it every day: {c|LINE}, {c|YouTube}, {c|Instagram}.","你每天都用它：LINE、YouTube、IG。","my phone","我的手機"],
-[4,"culture","You {c|sleep} in it every night.","你每天晚上睡在上面。","my bed","我的床"],
-[5,"hokkien","You {k|laugh} and {k|hang out} with them.","你和他們一起笑、一起玩。","my friends","我的朋友"],
-[6,"hokkien","{k|Saturday} and {k|Sunday}. No school!","星期六和星期日，不用上學！","the weekend","週末"],
-[7,"culture","You play them on a {c|Switch} or {c|PlayStation}.","你在 Switch 或 PlayStation 上玩。","video games","電玩"],
-[8,"food","A big, hot, {c|crispy} snack from the {c|night market}.","夜市裡又大又熱又酥脆的點心。","fried chicken","雞排"],
-[9,"culture","It keeps your room {c|cool} in summer.","夏天讓你的房間很涼。","air conditioning","冷氣"],
-[10,"culture","{c|7-Eleven} and {c|FamilyMart}. Open 24 hours!","7-11 和全家，24小時營業！","convenience stores","便利商店"],
-[11,"hokkien","{k|Blue sky} and {k|warm sun}.","藍天和溫暖的太陽。","sunny days","晴天"],
-[12,"hokkien","Your {k|cat} or {k|dog} at home.","家裡的貓或狗。","my pet","我的寵物"]];
-const CAT={culture:"Things 東西",hokkien:"People & days 人與日子",food:"Food 食物"};
+[1,"culture","After lunch at school, you put your head on the desk and {c|sleep} a little.","午餐後在學校，你趴在桌上睡一下。","a good nap","好好的午睡"],
+[2,"culture","{c|No homework}, {c|no classes}. You can do anything you want!","沒有作業、沒有課，想做什麼都可以！","free time","空閒時間"],
+[3,"food","You are {m|not sick}. Your body feels {m|strong}.","你沒有生病，身體感覺很強壯。","good health","健康的身體"],
+[4,"food","You listen to it on {m|Spotify} or {m|YouTube}.","你在 Spotify 或 YouTube 上聽它。","music","音樂"],
+[5,"hokkien","You studied hard, and you got {k|95}!","你很努力讀書，考了95分！","a good test score","好成績"],
+[6,"hokkien","They make the {k|whole class laugh}.","他們讓全班都大笑。","funny classmates","有趣的同學"],
+[7,"culture","{c|Blue sky}. {c|No rain}. A great day to go out!","藍天，沒有下雨，很適合出去玩！","a sunny day","晴天"],
+[8,"food","It {m|tastes so good}! You want to eat more.","太好吃了！你還想再吃。","delicious food","美食"],
+[9,"culture","{c|July} and {c|August}. Two months with no school!","七月和八月，兩個月不用上學！","summer vacation","暑假"]];
+const CAT={culture:"Free time 休息時間",hokkien:"School 學校",food:"Feel good 讓人開心"};
 const $=id=>document.getElementById(id);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const COL=["#ef476f","#f78c1f","#e0a100","#06a463","#118ab2","#7c4dff","#e83e8c"];
@@ -205,7 +202,7 @@ $("rv").onclick=()=>{if(cur){shown=true;SFX.reveal();drawCaller()}};
 $("rs").onclick=()=>resetCaller(false);
 $("sp").onclick=()=>{try{if(!cur)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(cur[2]).replace("___","blank"));u.lang="en-US";u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
 
-/* ---------- cards: 9 of the 12 answers, all different ---------- */
+/* ---------- cards: all 9 answers, each card in a different order ---------- */
 function makeCard(){return{n:3,cells:shuf(D).slice(0,9).map(d=>({num:false,d}))}}
 function lines(n){const L=[];for(let r=0;r<n;r++){L.push([...Array(n)].map((_,c)=>r*n+c));L.push([...Array(n)].map((_,c)=>c*n+r))}
  L.push([...Array(n)].map((_,i)=>i*n+i));L.push([...Array(n)].map((_,i)=>i*n+(n-1-i)));return L}
@@ -222,7 +219,7 @@ function renderCard(c,host,live){
 function newCard(quiet){$("win").style.display="none";renderCard(makeCard(),$("myCard"),true);if(!quiet)SFX.pick()}
 $("nc").onclick=()=>newCard(false);
 $("mk").onclick=()=>{const sh=$("sheet");sh.innerHTML="";const seen=new Set();let made=0,tries=0,pg=null;
- while(made<30&&tries<3000){tries++;const c=makeCard(),key=c.cells.map(x=>(x.num?"n":"a")+x.d[0]).sort().join();if(seen.has(key))continue;seen.add(key);made++;
+ while(made<30&&tries<3000){tries++;const c=makeCard(),key=c.cells.map(x=>(x.num?"n":"a")+x.d[0]).join();if(seen.has(key))continue;seen.add(key);made++;
   if(made%4==1){pg=document.createElement("div");pg.className="pg";sh.appendChild(pg)}
   const d=document.createElement("div");d.className="pc";
   d.innerHTML='<div style="margin-bottom:6px;font-weight:600">Name 姓名: ____________</div><div></div>';pg.appendChild(d);renderCard(c,d.lastChild,false)}};
