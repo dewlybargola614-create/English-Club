@@ -145,6 +145,27 @@ body{font-family:var(--body);color:#fff;background:#070a24;user-select:none;-web
 .big{font-family:var(--head);font-weight:700;font-size:86.4px;color:var(--gold)}
 .confetti{position:fixed;top:-32.4px;width:15.1px;height:23.8px;z-index:11;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(1188.0px) rotate(720deg)}}
+
+.hf-sit{font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:70px;line-height:1.1;text-align:center;margin-top:26px;color:#2B2B2B}
+.hf-sitzh{font-family:"Noto Sans TC",sans-serif;font-weight:700;font-size:38px;color:#767676;text-align:center;margin-top:8px}
+.hf-row{display:flex;gap:36px;width:100%;margin-top:34px;align-items:stretch}
+.hf-box{flex:1;border-radius:30px;padding:26px 34px 30px;border:4px solid;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;color:#2B2B2B}
+.hf-e{border-color:#E57373;background:#FDF0EF}.hf-f{border-color:#4CAF6E;background:#EEF8F0}
+.hf-lab{font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:40px}
+.hf-e .hf-lab{color:#C0392B}.hf-f .hf-lab{color:#2E8B57}
+.hf-txt{font-family:Nunito,sans-serif;font-weight:800;font-size:54px;line-height:1.15;margin-top:16px}
+.hf-zh{font-family:"Noto Sans TC",sans-serif;font-weight:700;font-size:38px;color:#767676;margin-top:8px}
+.hf-blank{margin-top:30px;display:flex;flex-direction:column;align-items:center}
+.hf-blank span{display:block;width:380px;border-bottom:6px solid #4CAF6E;height:44px}
+.hf-blank small{font-family:"Noto Sans TC",sans-serif;font-weight:700;font-size:38px;color:#2E8B57;margin-top:10px}
+.hf-ans{display:none}.hf-ans.show{display:block}
+.hf-idea{font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:40px;color:#2E8B57;margin-top:14px}
+#hfF:has(.hf-ans.show) .hf-blank{display:none}
+.hf-then{font-family:Nunito,sans-serif;font-weight:800;font-size:38px;color:#767676;margin-top:auto;padding-top:22px}
+.hf-then span{font-family:"Noto Sans TC",sans-serif}
+.hf-end{font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:54px;color:#fff;background:#7B4FA0;border-radius:999px;padding:8px 40px;margin-top:10px}
+#chalCard.light{background:#FFFDF8 !important;color:#2B2B2B !important;border-color:#E6DCCB !important}
+#chalCard.light .note{color:#2B2B2B}
 </style>
 </head>
 <body>
@@ -331,33 +352,31 @@ function closeChal(){$("chal").classList.remove("show")}
 function openChallenge(k){
   const p=G.planets[k], c=CHALLENGES[p.c], ty=TYPES[c.type];
   cur={k,p,c,team:G.turn};
-  const prompt=`What is the half full thought?<span class="sub">Then say: I'm so grateful!</span><span class="zh">半滿的想法是什麼？最後說：I'm so grateful!</span>`;
-  const media=`<div style="text-align:left;width:100%">
-      <div style="font-size:60px;font-weight:800;line-height:1.15">${esc(c.sit)}</div>
-      <div class="zh" style="font-size:36px;margin:6px 0 18px">${c.sitZh}</div>
-      <div style="background:#FBE9E7;color:#2B2B2B;border-radius:28px;padding:18px 28px">
-        <div style="color:#A33528;font-weight:800;font-size:32px">😞 Half empty</div>
-        <div style="font-size:44px;font-weight:700">“${esc(c.neg)}”</div>
-        <div style="font-size:32px;color:#767676;font-weight:700">${c.negZh}</div></div></div>`;
-  const ans=`<span class="first">😊 One idea:</span><br>${esc(c.pos)} <span style="color:#d9b8ff">I'm so grateful!</span><br><span class="zh" style="font-size:34px">${c.posZh}</span>`;
   $("chalCard").innerHTML=`
-    <span class="tag" style="background:${ty.col}">Planet ${k+1} · ${ty.tag}</span>
-    ${guideHTML()}
-    <div class="media">${media}</div>
-    <div class="prompt">${prompt}</div>
-    <div class="answer" id="ans">${ans}</div>
-    <div class="btns" id="cb"><button class="btn b-show" id="showBtn">Show answer</button><button class="btn b-ok" id="okBtn">✓ Correct</button><button class="btn b-no" id="noBtn">✗ Wrong</button></div>`;
+    <span class="tag" style="background:${ty.col}">Planet ${k+1}</span>
+    <div class="hf-sit">${esc(c.sit)}</div>
+    <div class="hf-sitzh">${c.sitZh}</div>
+    <div class="hf-row">
+      <div class="hf-box hf-e"><div class="hf-lab">😞 Half empty</div>
+        <div class="hf-txt">“${esc(c.neg)}”</div><div class="hf-zh">${c.negZh}</div></div>
+      <div class="hf-box hf-f" id="hfF"><div class="hf-lab">😊 Half full</div>
+        <div class="hf-blank" id="qmark"><span></span><small>半滿的想法（中文OK）</small></div>
+        <div class="hf-ans" id="ans"><div class="hf-idea">💡 One idea:</div><div class="hf-txt">${esc(c.pos)}</div><div class="hf-zh">${c.posZh}</div></div>
+        <div class="hf-then">then say <span>然後說</span></div>
+        <div class="hf-end">I'm so grateful!</div></div>
+    </div>
+    <div class="btns" id="cb"><button class="btn b-ok" id="okBtn">✓ Correct</button><button class="btn b-no" id="noBtn">✗ Wrong</button></div>`;
+  $("chalCard").classList.add("light");
   $("chal").classList.add("show");
-  $("showBtn").onclick=()=>{ $("ans").classList.add("show"); };
   $("okBtn").onclick=()=>answered(true);
   $("noBtn").onclick=()=>answered(false);
 }
 function answered(ok){
   const t=cur.team; cur.p.used=true; buildPlanets();
   $("cb").innerHTML="";
-  if(ok){ sfx.ok(); closeChal(); move(t,1).then(()=>{ if(won(t)) return; setTimeout(showPower,250); }); }
+  if(ok){ sfx.ok(); $("ans").classList.add("show"); $("cb").innerHTML=`<button class="btn b-ok" id="goOn">Next ▶</button>`; $("goOn").onclick=()=>{ closeChal(); move(t,1).then(()=>{ if(won(t)) return; setTimeout(showPower,250); }); }; }
   else{
-    sfx.no(); $("ans").classList.add("show");
+    sfx.no();
     const others=[...Array(cfg.teams).keys()].filter(x=>x!==t);
     $("cb").innerHTML=`<div class="note" style="width:100%">Steal! Which team has a half full thought? <span class="zh">搶答！</span></div>`+
       others.map(x=>`<button class="btn" style="background:${COLORS[x]}" data-t="${x}">${esc(cfg.names[x])}</button>`).join("")+
@@ -373,6 +392,7 @@ function steal(x){
   $("sNo").onclick=()=>{ sfx.no(); endTurn(); };
 }
 function showPower(){
+  $("chalCard").classList.remove("light");
   const pw=POWERS[cur.p.p];
   $("chalCard").innerHTML=`
     <div class="prompt">Power card! <span class="zh" style="display:inline;font-size:38.9px">能量卡！</span></div>
