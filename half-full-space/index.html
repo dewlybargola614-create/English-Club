@@ -176,7 +176,7 @@ body{font-family:var(--body);color:#fff;background:#070a24;user-select:none;-web
   <div id="top">
     <div id="title">SPACE RACE<small>太空競賽</small></div>
     <div id="pattern"> <span>😊</span> <span class="blank c"><span class="ln"></span><span class="h">半滿的想法</span></span> <span>.</span> <span style="color:#d9b8ff;font-weight:800">I'm so grateful!</span> </div>
-    <div id="tools"><button class="ib" id="fsBtn" title="Full screen">⛶</button><button class="ib" id="rulesBtn" title="How to play">?</button><button class="ib" id="setBtn" title="Settings">⚙</button></div>
+    <div id="tools"><button class="ib" id="sndBtn" title="Sound">🔊</button><button class="ib" id="fsBtn" title="Full screen">⛶</button><button class="ib" id="rulesBtn" title="How to play">?</button><button class="ib" id="setBtn" title="Settings">⚙</button></div>
   </div>
   <div id="main">
     <div id="mapWrap"><div id="map"></div></div>
@@ -324,8 +324,34 @@ function renderTurn(){
 }
 
 /* =============== SOUND =============== */
-let AC;function beep(f1,f2,d){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.setValueAtTime(f1,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+d);g.gain.setValueAtTime(.16,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
-const sfx={step:()=>beep(500,820,.18),down:()=>beep(700,160,.45),ok:()=>{beep(520,780,.14);setTimeout(()=>beep(780,1040,.2),130)},no:()=>beep(260,120,.4)};
+/* sounds are synthesized here, no audio files needed */
+let AC=null, soundOn=true; try{soundOn=localStorage.getItem("hf_sound")!=="0"}catch(e){}
+function ac(){ if(!AC) AC=new(window.AudioContext||window.webkitAudioContext)(); if(AC.state!=="running") AC.resume(); return AC; }
+function tone(f1,f2,d,{type="triangle",vol=.18,delay=0}={}){ if(!soundOn) return; try{const a=ac(),t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(f1,t);if(f2!==f1)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}catch(e){} }
+function noise(d,{from=800,to=3000,vol=.12,delay=0}={}){ if(!soundOn) return; try{const a=ac(),t=a.currentTime+delay,n=a.sampleRate*d,buf=a.createBuffer(1,n,a.sampleRate),c=buf.getChannelData(0);
+  for(let k=0;k<n;k++)c[k]=Math.random()*2-1; const src=a.createBufferSource();src.buffer=buf; const f=a.createBiquadFilter();f.type="bandpass";f.Q.value=1.2;
+  f.frequency.setValueAtTime(from,t);f.frequency.exponentialRampToValueAtTime(to,t+d); const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+d*.3);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  src.connect(f);f.connect(g);g.connect(a.destination);src.start(t);src.stop(t+d+.05)}catch(e){} }
+const notes=(arr,type,vol)=>arr.forEach(([f,d,dl])=>tone(f,f,d,{type,vol,delay:dl}));
+const sfx={
+  open:()=>{ noise(.45,{from:400,to:2400,vol:.1}); tone(440,880,.35,{type:"sine",vol:.12}); },
+  step:()=>{ tone(500,820,.16,{vol:.14}); noise(.12,{from:1500,to:3500,vol:.05}); },
+  down:()=>{ tone(700,150,.5,{type:"sawtooth",vol:.1}); noise(.4,{from:2000,to:300,vol:.08}); },
+  ok:()=>notes([[523,.14,0],[659,.14,.11],[784,.14,.22],[1047,.35,.33]],"triangle",.18),
+  no:()=>{ tone(220,200,.22,{type:"square",vol:.08}); tone(180,150,.38,{type:"square",vol:.08,delay:.22}); },
+  flip:()=>{ noise(.25,{from:600,to:4000,vol:.12}); notes([[880,.08,.25],[1175,.08,.33],[1568,.3,.41]],"sine",.14); },
+  boost:()=>{ noise(.9,{from:300,to:5000,vol:.13}); tone(200,1200,.9,{type:"sawtooth",vol:.06}); },
+  lucky:()=>notes([[1319,.12,0],[1568,.12,.1],[2093,.3,.2]],"sine",.14),
+  shield:()=>{ tone(330,660,.5,{type:"sine",vol:.14}); tone(495,990,.5,{type:"sine",vol:.08,delay:.05}); },
+  hole:()=>{ tone(900,120,1.0,{type:"sine",vol:.15}); noise(1.0,{from:3000,to:200,vol:.08}); },
+  meteor:()=>{ for(let k=0;k<4;k++) noise(.35,{from:3000,to:300,vol:.09,delay:k*.18}); },
+  oops:()=>notes([[392,.18,0],[370,.18,.18],[349,.4,.36]],"triangle",.14),
+  push:()=>{ noise(.3,{from:200,to:900,vol:.18}); tone(160,80,.3,{type:"square",vol:.08}); },
+  win:()=>notes([[523,.15,0],[659,.15,.15],[784,.15,.3],[1047,.25,.45],[784,.15,.7],[1047,.6,.85]],"triangle",.2),
+};
 let player=new Audio();
 function playAudio(f){player.pause();player=new Audio(A+f);player.play().catch(()=>{})}
 
@@ -368,7 +394,7 @@ function openChallenge(k){
     </div>
     <div class="btns" id="cb"><button class="btn b-ok" id="okBtn">✓ Correct</button><button class="btn b-no" id="noBtn">✗ Wrong</button></div>`;
   $("chalCard").classList.add("light");
-  $("chal").classList.add("show");
+  $("chal").classList.add("show"); sfx.open();
   $("okBtn").onclick=()=>answered(true);
   $("noBtn").onclick=()=>answered(false);
 }
@@ -402,7 +428,7 @@ function showPower(){
     <div id="msg"></div>
     <div class="btns" id="cb"><button class="btn b-gold" id="flipBtn">Open the card!</button></div>`;
   $("chal").classList.add("show");
-  $("flipBtn").onclick=()=>{ $("pc").classList.add("open"); $("cb").innerHTML=""; sfx.ok(); setTimeout(()=>{ closeChal(); showAction(); applyPower(); },1700); };
+  $("flipBtn").onclick=()=>{ $("pc").classList.add("open"); $("cb").innerHTML=""; sfx.flip(); const k=cur.p.p; setTimeout(()=>{ (sfx[k==="bigpush"?"push":k]||sfx.ok)(); },700); setTimeout(()=>{ closeChal(); showAction(); applyPower(); },1700); };
 }
 const tn=i=>`<span style="color:${COLORS[i]};font-weight:700">${esc(cfg.names[i])}</span>`;
 function blocked(i){ if(G.shield[i]){G.shield[i]=false;placeRockets();return true} return false; }
@@ -454,7 +480,7 @@ function showWin(i,closest){
   $("winCard").innerHTML=`<div style="width:280.8px">${rocketSVG(COLORS[i])}</div><div class="big">${esc(cfg.names[i])} wins!</div>
     <div class="prompt" style="font-size:38.9px">${closest?"Closest to Mars!":"Landed on Mars!"}</div>
     <div class="btns"><button class="btn b-gold" id="again">Play again</button><button class="btn b-grey" id="closeWin">Close</button></div>`;
-  $("win").classList.add("show"); sfx.ok();
+  $("win").classList.add("show"); sfx.win();
   for(let k=0;k<120;k++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=COLORS[k%6];
     c.style.animationDuration=(2+Math.random()*3)+"s";c.style.animationDelay=(Math.random()*1.5)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),7000)}
   $("again").onclick=()=>{$("win").classList.remove("show");newGame()};
@@ -490,6 +516,8 @@ function openRules(){
   $("rules").classList.add("show");
 }
 $("setBtn").onclick=openSettings;
+$("sndBtn").textContent=soundOn?"🔊":"🔇";
+$("sndBtn").onclick=()=>{ soundOn=!soundOn; try{localStorage.setItem("hf_sound",soundOn?"1":"0")}catch(e){} $("sndBtn").textContent=soundOn?"🔊":"🔇"; if(soundOn) sfx.ok(); };
 function fit(){ const k=Math.min(innerWidth/1920,innerHeight/1080); $("stage").style.transform=`translate(-50%,-50%) scale(${k})`; }
 addEventListener("resize",fit); fit();
 $("fsBtn").onclick=()=>{ const d=document, el=d.documentElement;
