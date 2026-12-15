@@ -90,6 +90,7 @@
       <button id="undo">↩ Put last one back</button>
       <button id="reset">⟳ Start over</button>
       <button id="edit">✎ Edit names</button>
+      <button id="fsBtn">⛶ Full screen</button>
     </div>
   </div>
 </div>
@@ -223,6 +224,12 @@ $('remove').checked = store.get('remove', true);
 $('cls').textContent = CLS ? 'Class ' + CLS + ' · ' : '';
 if (!all.length) $('edit').click();
 chips(); draw();
+
+document.getElementById('fsBtn').onclick=()=>{const d=document,e=d.documentElement;
+  if(!d.fullscreenElement&&!d.webkitFullscreenElement){(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}else{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}};
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{
+  document.getElementById('fsBtn').textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'✕ Exit full screen':'⛶ Full screen';
+  window.dispatchEvent(new Event('resize'));}));
 </script>
 </body>
 </html>
