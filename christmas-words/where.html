@@ -13,13 +13,13 @@
     background:#fff; background-image:linear-gradient(#EEF1F5 1px,transparent 1px),linear-gradient(90deg,#EEF1F5 1px,transparent 1px); background-size:3rem 3rem;}
   .zh{font-family:var(--zh); font-weight:bold;}
   button{font-family:inherit; border:none; cursor:pointer; touch-action:manipulation;}
-  .btn{border-radius:1.4rem; padding:.55rem 1rem; font-size:1.7rem; font-weight:bold; color:#fff; box-shadow:0 .25rem 0 rgba(0,0,0,.18); line-height:1.15;}
+  .btn{border-radius:1.4rem; padding:.45rem 1rem; font-size:1.7rem; font-weight:bold; color:#fff; box-shadow:0 .25rem 0 rgba(0,0,0,.18); line-height:1.15;}
   .btn:active{transform:translateY(.15rem); box-shadow:none;}
   .btn .zh{display:block; font-size:1.25rem;}
   .btn.off{opacity:.35; pointer-events:none;}
   #app{display:grid; grid-template-columns:18rem 1fr; height:100vh;}
-  #side{padding:1rem 1rem .8rem; display:flex; flex-direction:column; gap:.7rem; border-right:3px solid var(--line); background:rgba(255,255,255,.9);}
-  #side h1{font-family:"Times New Roman",serif; font-weight:normal; color:var(--navy); font-size:3.1rem; margin:0; line-height:1;}
+  #side{padding:.8rem 1rem .7rem; display:flex; flex-direction:column; gap:.45rem; overflow:hidden; border-right:3px solid var(--line); background:rgba(255,255,255,.9);}
+  #side h1{font-family:"Times New Roman",serif; font-weight:normal; color:var(--navy); font-size:2.8rem; margin:0; line-height:1;}
   #side .sub{font-family:var(--zh); font-weight:900; color:var(--navy); font-size:2.2rem; margin:.2rem 0 .4rem; align-self:flex-start; background:#FFE066; border-radius:.6rem; padding:0 .6rem; letter-spacing:.1rem;}
   .lbl{font-size:1.3rem; font-weight:bold; color:var(--grey); margin-top:.3rem;}
   .seg{display:grid; grid-template-columns:repeat(3,1fr); gap:.35rem;}
@@ -27,8 +27,8 @@
   .seg button.on{background:var(--navy); color:#fff;}
   .seg button .zh{display:block; font-size:1.15rem; margin-top:.1rem;}
   .lbl .zh{font-size:1.2rem;}
-  #ctrl{display:flex; flex-direction:column; gap:.6rem; margin-top:auto;}
-  #snd{background:#868E96; font-size:1.3rem; padding:.4rem;} .btn.dim{background:#CED4DA !important; color:#6C757D;}
+  #ctrl{display:flex; flex-direction:column; gap:.5rem; margin-top:auto;} #audioRow{display:grid; grid-template-columns:1fr 1fr; gap:.4rem;}
+  #snd{background:#868E96; font-size:1.2rem; padding:.4rem .2rem;} .btn.dim{background:#CED4DA !important; color:#6C757D;}
   #main{position:relative; display:flex; flex-direction:column; align-items:center; padding:.5rem 1rem 0; min-width:0; height:100vh;}
   #bar{height:5.6rem; width:100%; display:flex; align-items:center; justify-content:center; gap:1.6rem;}
   #status{font-size:2.2rem; white-space:nowrap; font-weight:bold; color:var(--navy); text-align:center; line-height:1.1;}
@@ -70,6 +70,8 @@
 <div id="app">
   <div id="side">
     <h1>Where Is It?</h1><div class="sub">在哪裡？</div>
+    <div class="lbl">Tiles <span class="zh">圖片數量</span></div>
+    <div class="seg" id="segTiles"><button data-v="6">6<span class="zh">6 張</span></button><button data-v="9">9<span class="zh">9 張</span></button><button data-v="12" class="on">12<span class="zh">12 張</span></button></div>
     <div class="lbl">Swaps <span class="zh">交換次數</span></div>
     <div class="seg" id="segSwaps"><button data-v="4">Easy 4<span class="zh">簡單</span></button><button data-v="8" class="on">Mid 8<span class="zh">中等</span></button><button data-v="12">Hard 12<span class="zh">困難</span></button></div>
     <div class="lbl">Speed <span class="zh">速度</span></div>
@@ -79,8 +81,7 @@
       <button class="btn" id="bHide" style="background:var(--red)">Close &amp; swap<span class="zh">蓋起來交換</span></button>
       <button class="btn" id="bAsk" style="background:var(--navy)">Ask a question<span class="zh">出題</span></button>
       <button class="btn" id="bAll" style="background:var(--green)">Show all<span class="zh">全部打開</span></button>
-      <button class="btn" id="mus" style="background:#7048E8; font-size:1.3rem; padding:.4rem;">🎵 Music on</button>
-      <button class="btn" id="snd">🔊 Sound effects</button>
+      <div id="audioRow"><button class="btn" id="mus" style="background:#7048E8; font-size:1.2rem; padding:.4rem .2rem;">🎵 Music on</button><button class="btn" id="snd">🔊 Sound effects</button></div>
     </div>
   </div>
   <div id="main">
@@ -155,8 +156,8 @@ function musicPlay(){ if(!MUSIC.on || MUSIC.playing) return; const a=ctx(); if(!
   if(!MUSIC.timer){ MUSIC.next=a.currentTime+.1; MUSIC.timer=setInterval(mTick,250); mTick(); } }
 function musicPause(){ if(!MUSIC.playing) return; MUSIC.playing=false; const a=ctx(); if(!a||!MUSIC.node) return; MUSIC.node.gain.cancelScheduledValues(a.currentTime); MUSIC.node.gain.setTargetAtTime(.0001,a.currentTime,.25);
   setTimeout(()=>{ if(!MUSIC.playing && MUSIC.timer){ clearInterval(MUSIC.timer); MUSIC.timer=null; } },1000); }
-function paintAudio(){ $('snd').textContent = muted?'🔇 Sound effects off':'🔊 Sound effects'; $('snd').classList.toggle('dim',muted);
-  $('mus').textContent = MUSIC.on?'🎵 Music on':'🎵 Music off'; $('mus').classList.toggle('dim',!MUSIC.on); }
+function paintAudio(){ $('snd').textContent = muted?'🔇 Sounds off':'🔊 Sounds'; $('snd').classList.toggle('dim',muted);
+  $('mus').textContent = MUSIC.on?'🎵 Music':'🎵 Music off'; $('mus').classList.toggle('dim',!MUSIC.on); }
 $('snd').onclick=()=>{ muted=!muted; try{localStorage.setItem('where_sfx',muted?'0':'1');}catch(e){} paintAudio(); if(!muted) SFX.flip(); };
 $('mus').onclick=()=>{ MUSIC.on=!MUSIC.on; try{localStorage.setItem('where_music',MUSIC.on?'1':'0');}catch(e){} paintAudio(); if(MUSIC.on && (state==='study'||state==='answered'||state==='shown')) musicPlay(); else musicPause(); };
 paintAudio();
@@ -165,10 +166,11 @@ paintAudio();
 /* settings */
 let SWAPS=8, SPEED=.55;
 function seg(id, set){ document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{ document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.toggle('on',x===b)); set(Number(b.dataset.v)); }); }
-seg('segSwaps', v=>SWAPS=v); seg('segSpeed', v=>SPEED=v);
+seg('segTiles', v=>{ N=v; [COLS,ROWS]=GRIDS[v]; newBoard(); }); seg('segSwaps', v=>SWAPS=v); seg('segSpeed', v=>SPEED=v);
 
 /* board */
-const N=12, COLS=4, ROWS=3;
+let N=12, COLS=4, ROWS=3;
+const GRIDS={6:[3,2],9:[3,3],12:[4,3]};
 let cards=[], posOf=[], state='idle', asked=new Set(), current=null, slotRects=[];
 function layout(){
   const wrap=$('boardWrap').getBoundingClientRect(), gap=Math.max(10, wrap.width*0.01), avH=wrap.height-6;
