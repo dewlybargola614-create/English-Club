@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Where Is It?</title>
+<style>
+  :root{ --red:#C92A2A; --green:#2B8A3E; --gold:#F08C00; --navy:#002060; --grey:#7F7F7F; --line:#E3E8EF;
+    --font:"Comic Sans MS","Comic Neue","Chalkboard SE","Century Gothic",Arial,sans-serif; --zh:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",sans-serif; }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{font-size:clamp(9px, min(1vw, 1.75vh), 24px);}
+  body{margin:0; height:100vh; overflow:hidden; font-family:var(--font); color:#212121; user-select:none; -webkit-user-select:none;
+    background:#fff; background-image:linear-gradient(#EEF1F5 1px,transparent 1px),linear-gradient(90deg,#EEF1F5 1px,transparent 1px); background-size:3rem 3rem;}
+  .zh{font-family:var(--zh); font-weight:bold;}
+  button{font-family:inherit; border:none; cursor:pointer; touch-action:manipulation;}
+  .btn{border-radius:1.4rem; padding:.55rem 1rem; font-size:1.7rem; font-weight:bold; color:#fff; box-shadow:0 .25rem 0 rgba(0,0,0,.18); line-height:1.15;}
+  .btn:active{transform:translateY(.15rem); box-shadow:none;}
+  .btn .zh{display:block; font-size:1.25rem;}
+  .btn.off{opacity:.35; pointer-events:none;}
+  #app{display:grid; grid-template-columns:19rem 1fr; height:100vh;}
+  #side{padding:1rem; display:flex; flex-direction:column; gap:.7rem; border-right:3px solid var(--line); background:rgba(255,255,255,.88);}
+  .team{border-radius:1.2rem; padding:.55rem .7rem; color:#fff; display:flex; align-items:center; justify-content:space-between; gap:.4rem;}
+  .team .nm{font-size:1.5rem; font-weight:bold;}
+  .team .sc{font-size:3.2rem; font-weight:bold; min-width:3.5rem; text-align:center;}
+  .team .pm{display:flex; flex-direction:column; gap:.3rem;}
+  .team .pm button{width:3.2rem; height:2.3rem; border-radius:.8rem; font-size:1.7rem; font-weight:bold; background:#fff;}
+  .lbl{font-size:1.3rem; font-weight:bold; color:var(--grey); margin-top:.2rem;}
+  .seg{display:grid; grid-template-columns:repeat(3,1fr); gap:.35rem;}
+  .seg button{border-radius:.9rem; padding:.45rem 0; font-size:1.25rem; font-weight:bold; background:#E9ECEF; color:#495057;}
+  .seg button.on{background:var(--navy); color:#fff;}
+  #ctrl{display:flex; flex-direction:column; gap:.55rem; margin-top:auto;}
+  #snd{background:#868E96; font-size:1.3rem; padding:.4rem;}
+  #main{position:relative; display:flex; flex-direction:column; align-items:center; padding:.8rem 1.4rem; min-width:0;}
+  h1{font-family:"Times New Roman",serif; font-weight:normal; color:var(--navy); font-size:3.2rem; margin:.1rem 0 0; line-height:1;}
+  .sub{font-family:var(--zh); font-weight:bold; color:var(--grey); font-size:1.6rem;}
+  #bar{height:6.4rem; display:flex; align-items:center; justify-content:center; gap:1.2rem; margin:.4rem 0;}
+  #status{font-size:2.4rem; font-weight:bold; color:var(--navy); text-align:center;}
+  #status .zh{display:block; font-size:1.6rem; color:var(--grey);}
+  #q{display:none; align-items:center; gap:1.4rem; background:#FFF9DB; border:3px solid #FCC419; border-radius:1.4rem; padding:.5rem 1.6rem;}
+  #q .qen{font-size:3rem; font-weight:bold;}
+  #q .qen b{color:var(--red);}
+  #q .qzh{font-family:var(--zh); font-weight:bold; font-size:2.2rem; color:#495057;}
+  #pattern{font-size:1.8rem; color:#495057; background:#F8F9FA; border:2px solid var(--line); border-radius:1rem; padding:.3rem 1rem; display:none;}
+  #pattern b{color:var(--red);}
+  #model{font-size:2.6rem; font-weight:bold; color:var(--green); display:none;}
+  #boardWrap{flex:1; width:100%; min-height:0; display:flex; align-items:center; justify-content:center;}
+  #board{position:relative;}
+  .slot{position:absolute; border-radius:1.2rem; border:3px dashed #CED4DA;}
+  .num{position:absolute; left:.5rem; top:.3rem; z-index:3; width:3.4rem; height:3.4rem; border-radius:50%; background:var(--navy); color:#fff; font-size:2rem; font-weight:bold; display:flex; align-items:center; justify-content:center; pointer-events:none;}
+  .card{position:absolute; perspective:1200px; transition:left var(--sp,.6s) ease-in-out, top var(--sp,.6s) ease-in-out; z-index:1;}
+  .card.lift{z-index:2;}
+  .inner{position:relative; width:100%; height:100%; transition:transform .5s; transform-style:preserve-3d;}
+  .card.down .inner{transform:rotateY(180deg);}
+  .face,.back{position:absolute; inset:0; border-radius:1.2rem; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; box-shadow:0 .3rem .6rem rgba(0,0,0,.18);}
+  .face{background:#fff; border:.25rem solid #fff; display:flex; flex-direction:column;}
+  .face img{width:100%; flex:1; min-height:0; object-fit:cover; border-radius:.8rem;}
+  .face .w{font-size:1.75rem; font-weight:bold; text-align:center; padding:.15rem 0; line-height:1.1;}
+  .back{transform:rotateY(180deg); background:var(--red); border:.35rem solid #fff;
+    background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.18) 0 1.2rem, transparent 1.2rem 2.4rem);}
+  .back::after{content:"🎁"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:5rem;}
+  .card.right .face{outline:.5rem solid var(--green);}
+  .card.wrong .face{outline:.5rem solid var(--red);}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="side">
+    <div class="team" style="background:var(--red)"><div class="nm">Team A</div><div class="sc" id="scA">0</div><div class="pm"><button data-t="A" data-d="1" style="color:var(--red)">+</button><button data-t="A" data-d="-1" style="color:var(--red)">−</button></div></div>
+    <div class="team" style="background:var(--green)"><div class="nm">Team B</div><div class="sc" id="scB">0</div><div class="pm"><button data-t="B" data-d="1" style="color:var(--green)">+</button><button data-t="B" data-d="-1" style="color:var(--green)">−</button></div></div>
+    <div class="lbl">Swaps</div>
+    <div class="seg" id="segSwaps"><button data-v="4">Easy 4</button><button data-v="8" class="on">Mid 8</button><button data-v="12">Hard 12</button></div>
+    <div class="lbl">Speed</div>
+    <div class="seg" id="segSpeed"><button data-v="0.8">Slow</button><button data-v="0.55" class="on">Normal</button><button data-v="0.35">Fast</button></div>
+    <div id="ctrl">
+      <button class="btn" id="bNew" style="background:var(--gold)">New board<span class="zh">新的一局</span></button>
+      <button class="btn" id="bHide" style="background:var(--red)">Close &amp; swap<span class="zh">蓋起來交換</span></button>
+      <button class="btn" id="bAsk" style="background:var(--navy)">Ask a question<span class="zh">出題</span></button>
+      <button class="btn" id="bAll" style="background:var(--green)">Show all<span class="zh">全部打開</span></button>
+      <button class="btn" id="snd">🔊 Sound</button>
+    </div>
+  </div>
+  <div id="main">
+    <h1>Where Is It?</h1><div class="sub">在哪裡？</div>
+    <div id="bar">
+      <div id="status"></div>
+      <div id="q"><div class="qen" id="qen"></div><div class="qzh" id="qzh"></div></div>
+    </div>
+    <div id="bar2" style="height:4.2rem; display:flex; align-items:center; justify-content:center;"><div id="pattern"></div><div id="model"></div></div>
+    <div id="boardWrap"><div id="board"></div></div>
+  </div>
+</div>
+<script>
+/* [key, word on the card, Chinese, grammar] grammar: t = "the", n = name (no "the"), p = plural */
+const WORDS = [
+  ['santa','Santa Claus','聖誕老公公','n'],['mrs','Mrs. Claus','聖誕老婆婆','n'],['elf','elf','小精靈','t'],['rudolph','Rudolph','紅鼻子馴鹿','n'],
+  ['snowman','snowman','雪人','t'],['family','family','家人','t'],['tree','Christmas tree','聖誕樹','t'],['star','star','星星','t'],
+  ['ornament','ornament','聖誕吊飾','t'],['bells','bells','鈴鐺','p'],['wreath','wreath','聖誕花圈','t'],['holly','holly','冬青','t'],
+  ['candle','candle','蠟燭','t'],['stocking','stocking','聖誕襪','t'],['gingerbread','gingerbread','薑餅','t'],['cane','candy cane','拐杖糖','t'],
+  ['pudding','Christmas pudding','聖誕布丁','t'],['turkey','turkey','火雞','t'],['present','present','禮物','t'],['toys','toys','玩具','p'],
+  ['sleigh','sleigh','雪橇','t'],['fireplace','fireplace','壁爐','t'],['globe','snowglobe','雪花水晶球','t'],['hat','Christmas hat','聖誕帽','t'],
+  ['glove','Christmas glove','聖誕手套','t'],['pole','North Pole','北極','t']
+];
+const cap = s => s[0].toUpperCase()+s.slice(1);
+const label = w => w[3]==='n' ? w[1] : cap(w[1]);
+const subj = w => w[3]==='n' ? w[1] : 'the '+w[1];
+const askEn = w => `Where ${w[3]==='p'?'are':'is'} <b>${subj(w)}</b>?`;
+const ansEn = (w,n) => `${cap(subj(w))} ${w[3]==='p'?'are':'is'} in box ${n}.`;
+const $ = id => document.getElementById(id);
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+WORDS.forEach(w=>{ const i=new Image(); i.src=`img/${w[0]}.jpg`; });
+
+/* sound */
+let AC=null, muted=false;
+function tone(f,s=0,d=.12,t='sine',v=.12){ if(muted) return; try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
+  const T=AC.currentTime+s, o=AC.createOscillator(), g=AC.createGain(); o.type=t; o.frequency.setValueAtTime(f,T);
+  g.gain.setValueAtTime(.0001,T); g.gain.exponentialRampToValueAtTime(v,T+.015); g.gain.exponentialRampToValueAtTime(.0001,T+d); o.connect(g); g.connect(AC.destination); o.start(T); o.stop(T+d+.02);}catch(e){} }
+const SFX={ flip(){tone(660,0,.08,'triangle',.08);}, swish(){tone(420,0,.12,'sine',.05); tone(560,.05,.12,'sine',.04);},
+  ok(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.2,'triangle',.11));}, bad(){tone(330,0,.15,'triangle',.1); tone(247,.12,.22,'triangle',.1);},
+  ask(){tone(784,0,.12,'sine',.1); tone(988,.1,.18,'sine',.1);}, point(){tone(1047,0,.1,'triangle',.1); tone(1568,.07,.14,'sine',.08);} };
+$('snd').onclick=()=>{ muted=!muted; $('snd').textContent=muted?'🔇 Sound off':'🔊 Sound'; };
+
+/* teams */
+const score={A:0,B:0};
+document.querySelectorAll('.pm button').forEach(b=>b.onclick=()=>{ const t=b.dataset.t; score[t]=Math.max(0,score[t]+Number(b.dataset.d)); $('sc'+t).textContent=score[t]; if(b.dataset.d==='1') SFX.point(); });
+
+/* settings */
+let SWAPS=8, SPEED=.55;
+function seg(id, set){ document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{ document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.toggle('on',x===b)); set(Number(b.dataset.v)); }); }
+seg('segSwaps', v=>SWAPS=v); seg('segSpeed', v=>SPEED=v);
+
+/* board */
+const N=12, COLS=4, ROWS=3;
+let cards=[], posOf=[], state='idle', asked=new Set(), current=null, slotRects=[];
+function layout(){
+  const wrap=$('boardWrap').getBoundingClientRect(), gap=Math.max(10, wrap.width*0.014);
+  let cw=(wrap.width-gap*(COLS+1))/COLS, ch=cw*0.8;
+  if(ch*ROWS+gap*(ROWS+1) > wrap.height){ ch=(wrap.height-gap*(ROWS+1))/ROWS; cw=ch/0.8; }
+  const W=cw*COLS+gap*(COLS+1), H=ch*ROWS+gap*(ROWS+1);
+  const b=$('board'); b.style.width=W+'px'; b.style.height=H+'px';
+  slotRects=[...Array(N)].map((_,i)=>({x:gap+(i%COLS)*(cw+gap), y:gap+Math.floor(i/COLS)*(ch+gap), w:cw, h:ch}));
+  document.querySelectorAll('.slot').forEach((s,i)=>Object.assign(s.style,{left:slotRects[i].x+'px',top:slotRects[i].y+'px',width:cw+'px',height:ch+'px'}));
+  document.querySelectorAll('.num').forEach((s,i)=>Object.assign(s.style,{left:(slotRects[i].x+8)+'px',top:(slotRects[i].y+6)+'px'}));
+  cards.forEach((c,ci)=>place(c,posOf[ci],false));
+}
+function place(c,slot,anim=true){ const r=slotRects[slot]; c.el.style.transition = anim? '' : 'none'; Object.assign(c.el.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'}); if(!anim){ void c.el.offsetWidth; c.el.style.transition=''; } }
+function setStatus(en,zh){ $('status').innerHTML = en ? `${en}<span class="zh">${zh}</span>` : ''; $('status').style.display = en?'':'none'; }
+function setBtns(on){ ['bNew','bHide','bAsk','bAll'].forEach(id=>$(id).classList.toggle('off',!on.includes(id))); }
+function newBoard(){
+  const picked=shuffle(WORDS).slice(0,N);
+  const b=$('board'); b.innerHTML='';
+  for(let i=0;i<N;i++){ const s=document.createElement('div'); s.className='slot'; b.appendChild(s); }
+  cards=picked.map((w,ci)=>{ const el=document.createElement('div'); el.className='card';
+    el.innerHTML=`<div class="inner"><div class="face"><img src="img/${w[0]}.jpg" alt=""><div class="w">${label(w)}</div></div><div class="back"></div></div>`;
+    el.onclick=()=>pick(ci); b.appendChild(el); return {w,el}; });
+  for(let i=0;i<N;i++){ const n=document.createElement('div'); n.className='num'; n.textContent=i+1; b.appendChild(n); }
+  posOf=[...Array(N).keys()]; asked=new Set(); current=null;
+  hideQ(); layout(); state='study';
+  setStatus('Remember the pictures!','記住這些圖片！'); setBtns(['bNew','bHide']);
+}
+function hideQ(){ $('q').style.display='none'; $('pattern').style.display='none'; $('model').style.display='none'; }
+async function closeAndSwap(){
+  if(state!=='study') return; state='busy'; setBtns([]); setStatus('Watch carefully!','仔細看！');
+  cards.forEach((c,i)=>setTimeout(()=>{ c.el.classList.add('down'); SFX.flip(); }, i*45));
+  await wait(900);
+  document.querySelectorAll('.card').forEach(el=>el.style.setProperty('--sp',SPEED+'s'));
+  for(let k=0;k<SWAPS;k++){
+    let a=Math.floor(Math.random()*N), b; do{ b=Math.floor(Math.random()*N); }while(b===a);
+    const ca=posOf.indexOf(a), cb=posOf.indexOf(b);
+    cards[ca].el.classList.add('lift'); cards[cb].el.classList.add('lift');
+    posOf[ca]=b; posOf[cb]=a; place(cards[ca],b); place(cards[cb],a); SFX.swish();
+    await wait(SPEED*1000+120);
+    cards[ca].el.classList.remove('lift'); cards[cb].el.classList.remove('lift');
+  }
+  state='ready'; setStatus('Ready for a question?','準備好了嗎？'); setBtns(['bNew','bAsk','bAll']);
+}
+function ask(){
+  if(state!=='ready' && state!=='answered') return;
+  cards.forEach(c=>c.el.classList.remove('right','wrong'));
+  cards.forEach((c,ci)=>{ if(asked.has(ci)) return; c.el.classList.add('down'); });
+  const left=[...Array(N).keys()].filter(ci=>!asked.has(ci));
+  if(!left.length){ setStatus('All found! Start a new board.','全部找到了！開新的一局。'); setBtns(['bNew']); return; }
+  const ci=left[Math.floor(Math.random()*left.length)]; current=ci; const w=cards[ci].w;
+  setStatus('',''); $('qen').innerHTML=askEn(w); $('qzh').textContent=`${w[2]}在哪裡？`; $('q').style.display='flex';
+  $('pattern').innerHTML = w[3]==='p' ? 'The <b>___</b> are in box <b>___</b>.' : (w[3]==='n' ? '<b>___</b> is in box <b>___</b>.' : 'The <b>___</b> is in box <b>___</b>.');
+  $('pattern').style.display='block'; $('model').style.display='none';
+  state='asking'; setBtns(['bNew','bAll']); SFX.ask();
+}
+function pick(ci){
+  if(state!=='asking') return;
+  const c=cards[ci]; c.el.classList.remove('down'); SFX.flip();
+  if(ci===current){ c.el.classList.add('right'); SFX.ok(); asked.add(ci);
+    $('model').textContent = ansEn(c.w, posOf[ci]+1); $('model').style.display='block'; $('pattern').style.display='none';
+    state='answered'; setBtns(['bNew','bAsk','bAll']);
+  } else { c.el.classList.add('wrong'); SFX.bad(); setTimeout(()=>{ if(state==='asking'){ c.el.classList.remove('wrong'); c.el.classList.add('down'); } },1300); }
+}
+function showAll(){ cards.forEach(c=>{ c.el.classList.remove('down','wrong'); }); if(current!==null && state==='asking'){ cards[current].el.classList.add('right'); $('model').textContent=ansEn(cards[current].w,posOf[current]+1); $('model').style.display='block'; $('pattern').style.display='none'; }
+  state='shown'; setBtns(['bNew']); setStatus('','' ); }
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+$('bNew').onclick=newBoard; $('bHide').onclick=closeAndSwap; $('bAsk').onclick=ask; $('bAll').onclick=showAll;
+window.addEventListener('resize', layout);
+newBoard();
+</script>
+</body>
+</html>
