@@ -26,21 +26,21 @@
   .seg button{border-radius:.9rem; padding:.5rem 0; font-size:1.3rem; font-weight:bold; background:#E9ECEF; color:#495057;}
   .seg button.on{background:var(--navy); color:#fff;}
   #ctrl{display:flex; flex-direction:column; gap:.6rem; margin-top:auto;}
-  #snd{background:#868E96; font-size:1.3rem; padding:.4rem;}
-  #main{position:relative; display:flex; flex-direction:column; align-items:center; padding:.7rem 1.2rem 0; min-width:0; height:100vh;}
-  #bar{height:7rem; width:100%; display:flex; align-items:center; justify-content:center;}
-  #status{font-size:3.4rem; font-weight:bold; color:var(--navy); text-align:center; line-height:1.1;}
-  #status .zh{display:block; font-size:2.1rem; color:var(--grey);}
-  #q{display:none; align-items:center; gap:1.6rem; white-space:nowrap; max-width:100%; background:#FFF9DB; border:4px solid #FCC419; border-radius:1.8rem; padding:.5rem 2.2rem;}
-  #q .qen{font-size:3.8rem; font-weight:bold; line-height:1.1;}
+  #snd{background:#868E96; font-size:1.3rem; padding:.4rem;} .btn.dim{background:#CED4DA !important; color:#6C757D;}
+  #main{position:relative; display:flex; flex-direction:column; align-items:center; padding:.5rem 1rem 0; min-width:0; height:100vh;}
+  #bar{height:5.6rem; width:100%; display:flex; align-items:center; justify-content:center; gap:1.6rem;}
+  #status{font-size:3rem; font-weight:bold; color:var(--navy); text-align:center; line-height:1.1;}
+  #status .zh{display:inline; margin-left:1rem; font-size:2rem; color:var(--grey);}
+  #q{display:none; align-items:center; gap:1.2rem; white-space:nowrap; background:#FFF9DB; border:4px solid #FCC419; border-radius:1.6rem; padding:.35rem 1.6rem;}
+  #q .qen{font-size:3rem; font-weight:bold; line-height:1.1;}
   #q .qen b{color:var(--red);}
-  #q .qzh{font-family:var(--zh); font-weight:bold; font-size:2.7rem; color:#495057;}
-  #bar2{height:5.6rem; width:100%; display:flex; align-items:center; justify-content:center;}
-  #pattern{font-size:3.2rem; white-space:nowrap; color:#343A40; display:none;}
+  #q .qzh{font-family:var(--zh); font-weight:bold; font-size:2.2rem; color:#495057;}
+  #bar2{display:contents;}
+  #pattern{font-size:2.6rem; white-space:nowrap; color:#343A40; display:none;}
   #pattern b{color:var(--red);}
-  #model{white-space:nowrap; font-size:3.6rem; font-weight:bold; color:#fff; background:var(--green); border-radius:1.4rem; padding:.2rem 1.6rem; display:none;}
-  #boardWrap{flex:1; width:100%; min-height:0; display:flex; align-items:flex-start; justify-content:center; padding-top:.4rem;}
-  #spacer{height:7vh; flex:none;}
+  #model{white-space:nowrap; font-size:2.9rem; font-weight:bold; color:#fff; background:var(--green); border-radius:1.4rem; padding:.2rem 1.6rem; display:none;}
+  #boardWrap{flex:1; width:100%; min-height:0; display:flex; align-items:flex-start; justify-content:center; padding-top:.2rem;}
+  #spacer{height:6vh; flex:none;}
   #board{position:relative;}
   .slot{position:absolute; border-radius:1.3rem; border:3px dashed #DEE2E6; background:rgba(248,249,250,.7);}
   .num{position:absolute; z-index:3; width:3.8rem; height:3.8rem; border-radius:50%; background:var(--navy); color:#fff; font-size:2.2rem; font-weight:bold; display:flex; align-items:center; justify-content:center; pointer-events:none; border:3px solid #fff; box-shadow:0 .15rem .4rem rgba(0,0,0,.25);}
@@ -75,15 +75,16 @@
       <button class="btn" id="bHide" style="background:var(--red)">Close &amp; swap<span class="zh">蓋起來交換</span></button>
       <button class="btn" id="bAsk" style="background:var(--navy)">Ask a question<span class="zh">出題</span></button>
       <button class="btn" id="bAll" style="background:var(--green)">Show all<span class="zh">全部打開</span></button>
-      <button class="btn" id="snd">🔊 Sound</button>
+      <button class="btn" id="mus" style="background:#7048E8; font-size:1.3rem; padding:.4rem;">🎵 Music on</button>
+      <button class="btn" id="snd">🔊 Sound effects</button>
     </div>
   </div>
   <div id="main">
     <div id="bar">
       <div id="status"></div>
       <div id="q"><div class="qen" id="qen"></div><div class="qzh" id="qzh"></div></div>
+      <div id="pattern"></div><div id="model"></div>
     </div>
-    <div id="bar2" style="height:4.2rem; display:flex; align-items:center; justify-content:center;"><div id="pattern"></div><div id="model"></div></div>
     <div id="boardWrap"><div id="board"></div></div>
     <div id="spacer"></div>
   </div>
@@ -109,14 +110,50 @@ const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.
 WORDS.forEach(w=>{ const i=new Image(); i.src=`img/${w[0]}.jpg`; });
 
 /* sound */
-let AC=null, muted=false;
-function tone(f,s=0,d=.12,t='sine',v=.12){ if(muted) return; try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
-  const T=AC.currentTime+s, o=AC.createOscillator(), g=AC.createGain(); o.type=t; o.frequency.setValueAtTime(f,T);
-  g.gain.setValueAtTime(.0001,T); g.gain.exponentialRampToValueAtTime(v,T+.015); g.gain.exponentialRampToValueAtTime(.0001,T+d); o.connect(g); g.connect(AC.destination); o.start(T); o.stop(T+d+.02);}catch(e){} }
-const SFX={ flip(){tone(660,0,.08,'triangle',.08);}, swish(){tone(420,0,.12,'sine',.05); tone(560,.05,.12,'sine',.04);},
-  ok(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.2,'triangle',.11));}, bad(){tone(330,0,.15,'triangle',.1); tone(247,.12,.22,'triangle',.1);},
-  ask(){tone(784,0,.12,'sine',.1); tone(988,.1,.18,'sine',.1);}, point(){tone(1047,0,.1,'triangle',.1); tone(1568,.07,.14,'sine',.08);} };
-$('snd').onclick=()=>{ muted=!muted; $('snd').textContent=muted?'🔇 Sound off':'🔊 Sound'; };
+let AC=null, muted=false, sfxOut=null;
+function ctx(){ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){ AC=null; } return AC; }
+function out(){ if(!sfxOut){ sfxOut=AC.createGain(); sfxOut.gain.value=.6; sfxOut.connect(AC.destination); } return sfxOut; }
+function tone(f,s=0,d=.12,t='sine',v=.1){ if(muted) return; const a=ctx(); if(!a) return;
+  const T=a.currentTime+s, o=a.createOscillator(), g=a.createGain(); o.type=t; o.frequency.setValueAtTime(f,T);
+  g.gain.setValueAtTime(.0001,T); g.gain.exponentialRampToValueAtTime(v,T+.02); g.gain.exponentialRampToValueAtTime(.0001,T+d); o.connect(g); g.connect(out()); o.start(T); o.stop(T+d+.03); }
+function bell(f,s=0,v=.07){ tone(f,s,.9,'sine',v); tone(f*2.76,s,.45,'sine',v*.35); tone(f*5.4,s,.25,'sine',v*.15); }
+const SFX={ flip(){tone(700,0,.07,'triangle',.05);},
+  swish(){ const a=ctx(); if(muted||!a) return; const T=a.currentTime, o=a.createOscillator(), g=a.createGain(); o.type='sine'; o.frequency.setValueAtTime(380,T); o.frequency.exponentialRampToValueAtTime(760,T+.22);
+    g.gain.setValueAtTime(.0001,T); g.gain.exponentialRampToValueAtTime(.035,T+.06); g.gain.exponentialRampToValueAtTime(.0001,T+.28); o.connect(g); g.connect(out()); o.start(T); o.stop(T+.3); },
+  deal(){ [784,988,1175,1568].forEach((f,i)=>bell(f,i*.09,.05)); },
+  ok(){ [784,988,1175,1568].forEach((f,i)=>bell(f,i*.1,.07)); },
+  bad(){ tone(311,0,.18,'triangle',.07); tone(247,.13,.25,'triangle',.07); },
+  ask(){ bell(1047,0,.07); bell(1319,.14,.06); },
+  done(){ bell(1568,0,.05); } };
+
+/* soft Christmas music: "Jingle Bells" (1857, public domain) as a slow music box */
+const MUSIC={on:true, playing:false, node:null, timer:null, next:0, i:0};
+try{ const v=localStorage.getItem('where_music'); if(v!==null) MUSIC.on=v==='1'; const m=localStorage.getItem('where_sfx'); if(m!==null) muted=m==='0'; }catch(e){}
+const N_={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+const MEL=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
+  ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],
+  ['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
+  ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4],[null,2]];
+const BASS={0:'C4',4:'C4',8:'C4',12:'C4',16:'F4',20:'C4',24:'D4',28:'G4',32:'C4',36:'C4',40:'C4',44:'C4',48:'F4',52:'C4',56:'G4',60:'C4'};
+function mOut(){ const a=ctx(); if(!MUSIC.node){ MUSIC.node=a.createGain(); MUSIC.node.gain.value=.0001; MUSIC.node.connect(a.destination);
+  const d=a.createDelay(); d.delayTime.value=.3; const fb=a.createGain(); fb.gain.value=.25; const w=a.createGain(); w.gain.value=.3; MUSIC.node.connect(d); d.connect(fb); fb.connect(d); d.connect(w); w.connect(a.destination); } return MUSIC.node; }
+function mNote(f,t,d,v,type){ const a=AC, o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.03); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g); g.connect(mOut()); o.start(t); o.stop(t+d+.05); }
+let beatPos=0;
+function mTick(){ const a=ctx(); if(!a) return; const B=.42;
+  while(MUSIC.next < a.currentTime+1.2){ const [n,len]=MEL[MUSIC.i];
+    const bp=Math.round(beatPos*2)/2; if(BASS[bp]!==undefined) mNote(N_[BASS[bp]]/2, MUSIC.next, B*3.6, .25, 'triangle');
+    if(n){ mNote(N_[n], MUSIC.next, Math.max(.5,len*B*1.4), .45, 'sine'); mNote(N_[n]*2, MUSIC.next, .35, .06, 'sine'); }
+    MUSIC.next+=len*B; beatPos+=len; MUSIC.i++; if(MUSIC.i>=MEL.length){ MUSIC.i=0; beatPos=0; } } }
+function musicPlay(){ if(!MUSIC.on || MUSIC.playing) return; const a=ctx(); if(!a) return; MUSIC.playing=true; const g=mOut();
+  g.gain.cancelScheduledValues(a.currentTime); g.gain.setTargetAtTime(.05,a.currentTime,.8);
+  if(!MUSIC.timer){ MUSIC.next=a.currentTime+.1; MUSIC.timer=setInterval(mTick,250); mTick(); } }
+function musicPause(){ if(!MUSIC.playing) return; MUSIC.playing=false; const a=ctx(); if(!a||!MUSIC.node) return; MUSIC.node.gain.cancelScheduledValues(a.currentTime); MUSIC.node.gain.setTargetAtTime(.0001,a.currentTime,.25);
+  setTimeout(()=>{ if(!MUSIC.playing && MUSIC.timer){ clearInterval(MUSIC.timer); MUSIC.timer=null; } },1000); }
+function paintAudio(){ $('snd').textContent = muted?'🔇 Sound effects off':'🔊 Sound effects'; $('snd').classList.toggle('dim',muted);
+  $('mus').textContent = MUSIC.on?'🎵 Music on':'🎵 Music off'; $('mus').classList.toggle('dim',!MUSIC.on); }
+$('snd').onclick=()=>{ muted=!muted; try{localStorage.setItem('where_sfx',muted?'0':'1');}catch(e){} paintAudio(); if(!muted) SFX.flip(); };
+$('mus').onclick=()=>{ MUSIC.on=!MUSIC.on; try{localStorage.setItem('where_music',MUSIC.on?'1':'0');}catch(e){} paintAudio(); if(MUSIC.on && (state==='study'||state==='answered'||state==='shown')) musicPlay(); else musicPause(); };
+paintAudio();
 
 
 /* settings */
@@ -128,9 +165,9 @@ seg('segSwaps', v=>SWAPS=v); seg('segSpeed', v=>SPEED=v);
 const N=12, COLS=4, ROWS=3;
 let cards=[], posOf=[], state='idle', asked=new Set(), current=null, slotRects=[];
 function layout(){
-  const wrap=$('boardWrap').getBoundingClientRect(), gap=Math.max(10, wrap.width*0.012), avH=wrap.height-8;
-  let cw=(wrap.width-gap*(COLS+1))/COLS, ch=cw*0.64;
-  if(ch*ROWS+gap*(ROWS+1) > avH){ ch=(avH-gap*(ROWS+1))/ROWS; cw=ch/0.64; }
+  const wrap=$('boardWrap').getBoundingClientRect(), gap=Math.max(10, wrap.width*0.01), avH=wrap.height-6;
+  let cw=(wrap.width-gap*(COLS+1))/COLS, ch=cw*0.6;
+  if(ch*ROWS+gap*(ROWS+1) > avH){ ch=(avH-gap*(ROWS+1))/ROWS; cw=ch/0.6; }
   const W=cw*COLS+gap*(COLS+1), H=ch*ROWS+gap*(ROWS+1);
   const b=$('board'); b.style.width=W+'px'; b.style.height=H+'px';
   slotRects=[...Array(N)].map((_,i)=>({x:gap+(i%COLS)*(cw+gap), y:gap+Math.floor(i/COLS)*(ch+gap), w:cw, h:ch}));
@@ -151,12 +188,12 @@ function newBoard(){
     el.onclick=()=>pick(ci); b.appendChild(el); return {w,el}; });
   for(let i=0;i<N;i++){ const n=document.createElement('div'); n.className='num'; n.textContent=i+1; b.appendChild(n); }
   posOf=[...Array(N).keys()]; asked=new Set(); current=null;
-  hideQ(); layout(); state='study';
+  hideQ(); layout(); state='study'; SFX.deal(); musicPlay();
   setStatus('Remember the pictures!','記住這些圖片！'); setBtns(['bNew','bHide']);
 }
 function hideQ(){ $('q').style.display='none'; $('pattern').style.display='none'; $('model').style.display='none'; }
 async function closeAndSwap(){
-  if(state!=='study') return; state='busy'; setBtns([]); setStatus('Watch carefully!','仔細看！');
+  if(state!=='study') return; state='busy'; musicPause(); setBtns([]); setStatus('Watch carefully!','仔細看！');
   cards.forEach((c,i)=>setTimeout(()=>{ c.el.classList.add('down'); SFX.flip(); }, i*45));
   await wait(900);
   document.querySelectorAll('.card').forEach(el=>el.style.setProperty('--sp',SPEED+'s'));
@@ -168,7 +205,7 @@ async function closeAndSwap(){
     await wait(SPEED*1000+120);
     cards[ca].el.classList.remove('lift'); cards[cb].el.classList.remove('lift');
   }
-  state='ready'; setStatus('Ready for a question?','準備好了嗎？'); setBtns(['bNew','bAsk','bAll']);
+  state='ready'; SFX.done(); setStatus('Ready for a question?','準備好了嗎？'); setBtns(['bNew','bAsk','bAll']);
 }
 function ask(){
   if(state!=='ready' && state!=='answered') return;
@@ -177,28 +214,31 @@ function ask(){
   const left=[...Array(N).keys()].filter(ci=>!asked.has(ci));
   if(!left.length){ setStatus('All found! Start a new board.','全部找到了！開新的一局。'); setBtns(['bNew']); return; }
   const ci=left[Math.floor(Math.random()*left.length)]; current=ci; const w=cards[ci].w;
-  setStatus('',''); $('qen').innerHTML=askEn(w); $('qzh').textContent=`${w[2]}在哪裡？`; $('q').style.display='flex'; fitQ();
+  setStatus('',''); $('qen').innerHTML=askEn(w); $('qzh').textContent=`${w[2]}在哪裡？`; $('q').style.display='flex';
   $('pattern').innerHTML = w[3]==='p' ? 'The <b>___</b> are in box <b>___</b>.' : (w[3]==='n' ? '<b>___</b> is in box <b>___</b>.' : 'The <b>___</b> is in box <b>___</b>.');
-  $('pattern').style.display='block'; $('model').style.display='none'; fitW($('pattern'), $('bar2').clientWidth-20);
-  state='asking'; setBtns(['bNew','bAll']); SFX.ask();
+  $('pattern').style.display='block'; $('model').style.display='none'; fitQ();
+  state='asking'; musicPause(); setBtns(['bNew','bAll']); SFX.ask();
 }
 function pick(ci){
   if(state!=='asking') return;
   const c=cards[ci]; c.el.classList.remove('down'); SFX.flip();
   if(ci===current){ c.el.classList.add('right'); SFX.ok(); asked.add(ci);
-    $('model').textContent = ansEn(c.w, posOf[ci]+1); $('model').style.display='block'; fitW($('model'), $('bar2').clientWidth-20); $('pattern').style.display='none';
-    state='answered'; setBtns(['bNew','bAsk','bAll']);
+    $('model').textContent = ansEn(c.w, posOf[ci]+1); $('model').style.display='block'; $('pattern').style.display='none'; fitQ(); $('pattern').style.display='none';
+    state='answered'; setBtns(['bNew','bAsk','bAll']); setTimeout(musicPlay,1600);
   } else { c.el.classList.add('wrong'); SFX.bad(); setTimeout(()=>{ if(state==='asking'){ c.el.classList.remove('wrong'); c.el.classList.add('down'); } },1300); }
 }
 function showAll(){ cards.forEach(c=>{ c.el.classList.remove('down','wrong'); }); if(current!==null && state==='asking'){ cards[current].el.classList.add('right'); $('model').textContent=ansEn(cards[current].w,posOf[current]+1); $('model').style.display='block'; $('pattern').style.display='none'; }
-  state='shown'; setBtns(['bNew']); setStatus('','' ); }
+  state='shown'; setBtns(['bNew']); setStatus('','' ); setTimeout(musicPlay,1200); }
 function fitW(el, maxW){ el.style.fontSize=''; let fs=parseFloat(getComputedStyle(el).fontSize); let n=0; while(el.scrollWidth>maxW && fs>8 && n<60){ fs*=0.94; el.style.fontSize=fs+'px'; n++; } }
-function fitQ(){ const q=$('q'); const max=$('bar').clientWidth-20; q.querySelectorAll('.qen,.qzh').forEach(e=>e.style.fontSize=''); let k=1, n=0; while(q.scrollWidth>max && n<40){ k*=0.95; q.querySelectorAll('.qen,.qzh').forEach(e=>e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*0.95)+'px'); n++; } }
+function fitQ(){ const bar=$('bar'); const els=[...bar.querySelectorAll('.qen,.qzh,#pattern,#model')]; els.forEach(e=>e.style.fontSize='');
+  const contentW=()=>{ const vis=[...bar.children].filter(c=>getComputedStyle(c).display!=='none'); return vis.reduce((t,c)=>t+c.getBoundingClientRect().width,0)+16*(vis.length-1); };
+  const max=bar.clientWidth-10; let n=0; while(contentW()>max && n<40){ els.forEach(e=>e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*0.95)+'px'); n++; } }
 function fitWords(){ document.querySelectorAll('.face .w').forEach(w=>{ const cw=w.parentElement.clientWidth; w.style.fontSize=Math.min(cw*0.13, 34)+'px'; let fs=parseFloat(w.style.fontSize), n=0; w.style.textOverflow='clip'; while(w.scrollWidth>w.clientWidth && n<40){ fs*=0.94; w.style.fontSize=fs+'px'; n++; } }); }
 const wait = ms => new Promise(r=>setTimeout(r,ms));
 $('bNew').onclick=newBoard; $('bHide').onclick=closeAndSwap; $('bAsk').onclick=ask; $('bAll').onclick=showAll;
 window.addEventListener('resize', layout);
 newBoard();
+document.addEventListener('pointerdown', function first(){ ctx(); if(state==='study'||state==='answered'||state==='shown') musicPlay(); document.removeEventListener('pointerdown', first); }, {once:true});
 </script>
 </body>
 </html>
