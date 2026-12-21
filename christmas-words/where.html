@@ -31,12 +31,13 @@
   #snd{background:#868E96; font-size:1.3rem; padding:.4rem;} .btn.dim{background:#CED4DA !important; color:#6C757D;}
   #main{position:relative; display:flex; flex-direction:column; align-items:center; padding:.5rem 1rem 0; min-width:0; height:100vh;}
   #bar{height:5.6rem; width:100%; display:flex; align-items:center; justify-content:center; gap:1.6rem;}
-  #status{font-size:2.4rem; white-space:nowrap; font-weight:bold; color:var(--navy); text-align:center; line-height:1.1;}
-  #status .zh{display:inline; margin-left:1rem; font-size:1.8rem; color:var(--grey);}
+  #status{font-size:2.2rem; white-space:nowrap; font-weight:bold; color:var(--navy); text-align:center; line-height:1.1;}
+  #status .zh{display:block; margin-top:.1rem; font-size:1.6rem; color:var(--grey);}
   #q{display:none; align-items:center; gap:1.2rem; white-space:nowrap; background:#FFF9DB; border:4px solid #FCC419; border-radius:1.6rem; padding:.35rem 1.6rem;}
   #q .qen{font-size:3rem; font-weight:bold; line-height:1.1;}
   #q .qen b{color:var(--red);}
-  #q .qimg{height:4.8rem; width:7.4rem; object-fit:cover; border-radius:.8rem; border:3px solid #fff; box-shadow:0 .15rem .4rem rgba(0,0,0,.2);}
+  #q .qico{font-size:4.4rem; line-height:1; font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;}
+  #q .qico img{height:5rem; width:5rem; object-fit:cover; border-radius:50%; border:3px solid #fff; box-shadow:0 .15rem .4rem rgba(0,0,0,.2); display:block;}
   #q .qzh{font-family:var(--zh); font-weight:bold; font-size:2.2rem; color:#495057;}
   #bar2{display:contents;}
   #pattern{font-size:2.6rem; white-space:nowrap; color:#343A40; display:none;}
@@ -85,7 +86,7 @@
   <div id="main">
     <div id="bar">
       <div id="status"></div>
-      <div id="q"><img class="qimg" id="qimg" alt=""><div class="qen" id="qen"></div></div>
+      <div id="q"><div class="qico" id="qico"></div><div class="qen" id="qen"></div></div>
       <div id="pattern"></div><div id="model"></div>
     </div>
     <div id="boardWrap"><div id="board"></div></div>
@@ -103,6 +104,8 @@ const WORDS = [
   ['sleigh','sleigh','雪橇','t'],['fireplace','fireplace','壁爐','t'],['globe','snowglobe','雪花水晶球','t'],['hat','Christmas hat','聖誕帽','t'],
   ['glove','Christmas glove','聖誕手套','t'],['pole','North Pole','北極','t']
 ];
+const ICON = {santa:'🎅',mrs:'🤶',elf:'🧝',rudolph:'🦌',snowman:'⛄',family:'👨‍👩‍👧‍👦',tree:'🎄',star:'⭐',bells:'🔔',candle:'🕯️',stocking:'🧦',
+  gingerbread:'🍪',pudding:'🍮',turkey:'🦃',present:'🎁',toys:'🧸',sleigh:'🛷',fireplace:'🔥',globe:'🔮',glove:'🧤',pole:'🧊'};
 const cap = s => s[0].toUpperCase()+s.slice(1);
 const label = w => w[3]==='n' ? w[1] : cap(w[1]);
 const subj = w => w[3]==='n' ? w[1] : 'the '+w[1];
@@ -217,7 +220,7 @@ function ask(){
   const left=[...Array(N).keys()].filter(ci=>!asked.has(ci));
   if(!left.length){ setStatus('All found! Start a new board.','全部找到了！開新的一局。'); setBtns(['bNew']); return; }
   const ci=left[Math.floor(Math.random()*left.length)]; current=ci; const w=cards[ci].w;
-  setStatus('',''); $('qen').innerHTML=askEn(w); $('qimg').src=`img/${w[0]}.jpg`; $('q').style.display='flex';
+  setStatus('',''); $('qen').innerHTML=askEn(w); $('qico').innerHTML = ICON[w[0]] || `<img src="img/${w[0]}.jpg" alt="">`; $('q').style.display='flex';
   $('pattern').innerHTML = w[3]==='p' ? 'The <b>___</b> are in box <b>___</b>.' : (w[3]==='n' ? '<b>___</b> is in box <b>___</b>.' : 'The <b>___</b> is in box <b>___</b>.');
   $('pattern').style.display='block'; $('model').style.display='none'; fitQ();
   state='asking'; musicPause(); setBtns(['bNew','bAll']); SFX.ask();
